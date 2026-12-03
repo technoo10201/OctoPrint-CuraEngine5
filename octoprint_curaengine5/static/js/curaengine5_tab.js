@@ -165,8 +165,10 @@ $(function () {
             return out;
         };
         self.loadModels = function (select) {
-            OctoPrint.files.list("local", true).done(function (r) {
-                self.models(collect(r.files, []));
+            // listForLocation hits /api/files/local, which answers {files: [...]} on OctoPrint 1.x and 2.x
+            // (OctoPrint 2.0 changed /api/files to group the lists per storage: {local: {files: [...]}, ...})
+            OctoPrint.files.listForLocation("local", true).done(function (r) {
+                self.models(collect(r.files || (r.local && r.local.files), []));
                 if (select) self.modelPath(select);
             });
         };
